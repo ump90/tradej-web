@@ -1,0 +1,390 @@
+openapi: "3.0.1"
+info:
+  title: "API Documentation"
+  version: "1.0"
+paths:
+  /sync:
+    get:
+      summary: "syncDate"
+      description: "syncDate"
+      parameters:
+      - name: "symbol"
+        in: "query"
+        description: ""
+        required: true
+        schema:
+          type: "string"
+          nullable: false
+      - name: "interval"
+        in: "query"
+        description: ""
+        required: true
+        schema:
+          type: "string"
+          nullable: false
+      - name: "startTime"
+        in: "query"
+        description: ""
+        required: true
+        schema:
+          type: "string"
+          nullable: false
+      - name: "endTime"
+        in: "query"
+        description: ""
+        required: true
+        schema:
+          type: "string"
+          nullable: false
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: "string"
+  /api/simulation/start:
+    post:
+      summary: "启动模拟交易"
+      description: "启动模拟交易"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                symbol:
+                  type: "string"
+                  description: "交易对"
+                startTime:
+                  type: "string"
+                  description: "开始时间"
+                endTime:
+                  type: "string"
+                  description: "结束时间"
+                interval:
+                  type: "string"
+                  description: "K线间隔"
+                startMoney:
+                  type: "number"
+                  description: "起始资金"
+                model:
+                  type: "string"
+                  description: "模拟模式"
+              description: "模拟交易请求参数"
+      responses:
+        "200":
+          description: "响应结果"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  success:
+                    type: "boolean"
+                  message:
+                    type: "string"
+                description: "响应结果"
+  /api/simulation/decision-logs:
+    get:
+      summary: "根据模拟ID查询决策日志"
+      description: "根据模拟ID查询决策日志"
+      parameters:
+      - name: "simulationId"
+        in: "query"
+        description: "模拟ID"
+        required: false
+        schema:
+          type: "string"
+          nullable: false
+      responses:
+        "200":
+          description: "决策日志列表"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  success:
+                    type: "boolean"
+                    description: " 如果没有指定simulationId，返回空列表"
+                  message:
+                    type: "string"
+                  data:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        id:
+                          type: "integer"
+                          description: "主键"
+                          format: "int64"
+                        simulationId:
+                          type: "string"
+                          description: "模拟编号"
+                        createTime:
+                          type: "string"
+                          description: "创建时间"
+                        resp:
+                          type: "string"
+                          description: "模型回复"
+                  total:
+                    type: "string"
+                description: "决策日志列表"
+  /api/simulation/trade-logs:
+    get:
+      summary: "根据交易ID查询交易日志"
+      description: "根据交易ID查询交易日志"
+      parameters:
+      - name: "tradeId"
+        in: "query"
+        description: "交易ID（即simulationId）"
+        required: false
+        schema:
+          type: "string"
+          nullable: false
+      responses:
+        "200":
+          description: "交易日志列表"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  success:
+                    type: "boolean"
+                  message:
+                    type: "string"
+                  data:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        id:
+                          type: "integer"
+                          description: "主键"
+                          format: "int64"
+                        tradeId:
+                          type: "string"
+                          description: "模拟交易ID"
+                        asset:
+                          type: "string"
+                          description: "资产名称"
+                        operation:
+                          type: "string"
+                          description: "交易操作"
+                        price:
+                          type: "number"
+                          description: "交易资产价格"
+                        volume:
+                          type: "number"
+                          description: "交易资产数量"
+                        totalAssetValue:
+                          type: "number"
+                          description: "总资产价值"
+                        changeAssetValue:
+                          type: "number"
+                          description: "总资产变化数量"
+                        createTime:
+                          type: "string"
+                          description: "创建时间"
+                        updateTime:
+                          type: "string"
+                          description: "更新时间"
+                  total:
+                    type: "string"
+                description: "交易日志列表"
+  /api/simulation/all-logs:
+    get:
+      summary: "获取所有日志（决策+交易）"
+      description: "获取所有日志（决策+交易）"
+      parameters:
+      - name: "simulationId"
+        in: "query"
+        description: "模拟ID"
+        required: false
+        schema:
+          type: "string"
+          nullable: false
+      responses:
+        "200":
+          description: "所有日志数据"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  success:
+                    type: "boolean"
+                  message:
+                    type: "string"
+                  data:
+                    type: "object"
+                    properties:
+                      decisionLogs:
+                        type: "array"
+                        items:
+                          type: "object"
+                          properties:
+                            id:
+                              type: "integer"
+                              description: "主键"
+                              format: "int64"
+                            simulationId:
+                              type: "string"
+                              description: "模拟编号"
+                            createTime:
+                              type: "string"
+                              description: "创建时间"
+                            resp:
+                              type: "string"
+                              description: "模型回复"
+                      tradeLogs:
+                        type: "array"
+                        items:
+                          type: "object"
+                          properties:
+                            id:
+                              type: "integer"
+                              description: "主键"
+                              format: "int64"
+                            tradeId:
+                              type: "string"
+                              description: "模拟交易ID"
+                            asset:
+                              type: "string"
+                              description: "资产名称"
+                            operation:
+                              type: "string"
+                              description: "交易操作"
+                            price:
+                              type: "number"
+                              description: "交易资产价格"
+                            volume:
+                              type: "number"
+                              description: "交易资产数量"
+                            totalAssetValue:
+                              type: "number"
+                              description: "总资产价值"
+                            changeAssetValue:
+                              type: "number"
+                              description: "总资产变化数量"
+                            createTime:
+                              type: "string"
+                              description: "创建时间"
+                            updateTime:
+                              type: "string"
+                              description: "更新时间"
+                description: "所有日志数据"
+  /api/simulation/results:
+    get:
+      summary: "根据模拟ID查询模拟交易结果"
+      description: "根据模拟ID查询模拟交易结果"
+      parameters:
+      - name: "simulationId"
+        in: "query"
+        description: "模拟ID"
+        required: true
+        schema:
+          type: "string"
+          nullable: false
+      responses:
+        "200":
+          description: "结果列表（一般为1条，支持ID复用情况下多条）"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  success:
+                    type: "boolean"
+                  message:
+                    type: "string"
+                  data:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        id:
+                          type: "integer"
+                          description: ""
+                          format: "int64"
+                        simulationId:
+                          type: "string"
+                          description: "模拟ID"
+                        symbol:
+                          type: "string"
+                          description: "交易对，如 BTCUSDT"
+                        startMoney:
+                          type: "number"
+                          description: "起始资金(USDT)"
+                        finalAssetValue:
+                          type: "number"
+                          description: "最终资产价值(USDT)"
+                        totalProfit:
+                          type: "number"
+                          description: "总利润(USDT)"
+                        profitRate:
+                          type: "number"
+                          description: "收益率，单位：百分比"
+                        usdtBalance:
+                          type: "number"
+                          description: "期末USDT余额"
+                        assetAmount:
+                          type: "number"
+                          description: "期末持有资产数量"
+                        assetValue:
+                          type: "number"
+                          description: "期末持有资产价值(USDT)"
+                        lastPrice:
+                          type: "number"
+                          description: "最后价格(USDT)"
+                        totalOrders:
+                          type: "integer"
+                          description: "总订单数"
+                        profitableOrders:
+                          type: "integer"
+                          description: "盈利订单数"
+                        lossOrders:
+                          type: "integer"
+                          description: "亏损订单数"
+                        winRate:
+                          type: "number"
+                          description: "胜率(%)，计算列"
+                        startedAt:
+                          type: "string"
+                          description: "模拟开始时间"
+                        endedAt:
+                          type: "string"
+                          description: "模拟结束时间"
+                        createdAt:
+                          type: "string"
+                          description: ""
+                        updatedAt:
+                          type: "string"
+                          description: ""
+                  total:
+                    type: "string"
+                description: "结果列表（一般为1条，支持ID复用情况下多条）"
+  /api/simulation/current:
+    get:
+      summary: "查询当前正在执行的模拟交易ID"
+      description: "查询当前正在执行的模拟交易ID"
+      responses:
+        "200":
+          description: "当前正在执行的模拟交易ID（如果没有则返回null）"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  success:
+                    type: "boolean"
+                  simulationId:
+                    type: "string"
+                  isRunning:
+                    type: "boolean"
+                  message:
+                    type: "string"
+                description: "当前正在执行的模拟交易ID（如果没有则返回null）"
+components: {}
